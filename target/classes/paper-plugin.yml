@@ -1,0 +1,4 @@
+name: GeoQueue
+version: '1.0'
+main: me.aaravroy.geoQueue.GeoQueue
+api-version: '1.21'
