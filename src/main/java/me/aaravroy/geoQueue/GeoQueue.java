@@ -8,8 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import static org.bukkit.Bukkit.getCommandMap;
-
+import java.lang.reflect.Field;
 
 public final class GeoQueue extends JavaPlugin {
     private static GeoQueue instance;
@@ -31,10 +30,11 @@ public final class GeoQueue extends JavaPlugin {
 
         // --- Update GUI every 5 ticks ---
         Bukkit.getScheduler().runTaskTimer(this, gui::updateAllViewers, 0L, 5L);
+
         // --- COMMAND MAP REGISTRATION ---
         CommandMap commandMap = getCommandMap();
         if (commandMap != null) {
-            commandMap.register("geoqueue", new Command("rtpqueue") {
+            Command geoCommand = new Command("rtpqueue") {
                 @Override
                 public boolean execute(CommandSender sender, String label, String[] args) {
                     if (sender instanceof Player player) {
@@ -44,7 +44,14 @@ public final class GeoQueue extends JavaPlugin {
                         return true;
                     }
                 }
-            });
+            };
+
+            // Set TabCompleter
+            getCommand("rtpqueue").setExecutor(new GeoQueueCommand(queueManager, gui));
+            getCommand("rtpqueue").setTabCompleter(new GeoQueueTabCompleter());
+
+            // Register command
+            commandMap.register("geoqueue", geoCommand);
         }
         // --- END COMMAND REGISTRATION ---
 
@@ -58,5 +65,17 @@ public final class GeoQueue extends JavaPlugin {
 
     public static GeoQueue getInstance() {
         return instance;
+    }
+
+    // --- Helper to get CommandMap via reflection ---
+    private CommandMap getCommandMap() {
+        try {
+            Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
+            commandMapField.setAccessible(true);
+            return (CommandMap) commandMapField.get(Bukkit.getServer());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }
