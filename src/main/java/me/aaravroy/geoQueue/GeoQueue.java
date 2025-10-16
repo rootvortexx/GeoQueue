@@ -1,5 +1,6 @@
 package me.aaravroy.geoQueue;
 
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -11,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.lang.reflect.Field;
 
 public final class GeoQueue extends JavaPlugin {
+    @Getter
     private static GeoQueue instance;
     private QueueManager queueManager;
     private GeoQueueGUI gui;
@@ -46,12 +48,9 @@ public final class GeoQueue extends JavaPlugin {
                 }
             };
 
-            // Set TabCompleter
             getCommand("rtpqueue").setExecutor(new GeoQueueCommand(queueManager, gui));
             getCommand("rtpqueue").setTabCompleter(new GeoQueueTabCompleter());
 
-            // Register command
-            commandMap.register("geoqueue", geoCommand);
         }
         // --- END COMMAND REGISTRATION ---
 
@@ -63,11 +62,8 @@ public final class GeoQueue extends JavaPlugin {
         getLogger().info("GeoQueue disabled!");
     }
 
-    public static GeoQueue getInstance() {
-        return instance;
-    }
-
     // --- Helper to get CommandMap via reflection ---
+
     private CommandMap getCommandMap() {
         try {
             Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
